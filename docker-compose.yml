@@ -1,0 +1,29 @@
+version: '3.8'
+
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend/data:/app/data
+    environment:
+      - DATABASE_URL=sqlite:///./data/meeting.db
+      - CORS_ORIGINS=*
+    networks:
+      - meeting-net
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    networks:
+      - meeting-net
+    restart: unless-stopped
+
+networks:
+  meeting-net:
+    driver: bridge

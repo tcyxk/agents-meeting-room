@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的会议 - AI 会议平台</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📋 我的会议</h1>
+            <div>
+                <span id="username-display"></span>
+                <a href="#" id="logout-btn" class="btn">退出</a>
+            </div>
+        </div>
+        
+        <div class="actions">
+            <a href="create-meeting.html" class="btn btn-primary">➕ 创建会议</a>
+            <a href="room.html" class="btn">🔗 加入会议</a>
+        </div>
+        
+        <div id="meetings-list" class="meetings-list">
+            <p class="loading">加载中...</p>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script>
+        // Check auth
+        const token = localStorage.getItem('token');
+        if (!token) {
+            window.location.href = 'login.html';
+        }
+        
+        const username = localStorage.getItem('username');
+        document.getElementById('username-display').textContent = username || '用户';
+        
+        // Load meetings
+        async function loadMeetings() {
+            try {
+                const meetings = await api.getMeetings();
+                const container = document.getElementById('meetings-list');
+                
+                if (!meetings || meetings.length === 0) {
+                    container.innerHTML = '<p class="empty">暂无会议，创建一个开始吧！</p>';
+                    return;
+                }
+                
+                container.innerHTML = meetings.map(m => `
+                    <div class="meeting-card">
+                        <h3>${m.name}</h3>
+                        <p>会议码: <strong>${m.code}</strong></p>
+                        <p>状态: <span class="status ${m.status}">${m.status === 'active' ? '进行中' : '已结束'}</span></p>
+                        <p>最大人数: ${m.max_participants}</p>
+                        <div class="meeting-actions">
+                            <button onclick="joinMeeting('${m.code}')" class="btn btn-primary" ${m.status !== 'active' ? 'disabled' : ''}>加入</button>
+                            <button onclick="copyLink('${m.code}')" class="btn">复制链接</button>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (err) {
+                document.getElementById('meetings-list').innerHTML = '<p class="error">加载失败: ' + err.message + '</p>';
+            }
+        }
+        
+        function joinMeeting(code) {
+            window.location.href = `room.html?code=${code}`;
+        }
+        
+        function copyLink(code) {
+            const url = `${window.location.origin}/room.html?code=${code}`;
+            navigator.clipboard.writeText(url);
+            alert('链接已复制');
+        }
+        
+        document.getElementById('logout-btn').onclick = () => {
+            localStorage.clear();
+            window.location.href = 'login.html';
+        };
+        
+        loadMeetings();
+    </script>
+</body>
+</html>
