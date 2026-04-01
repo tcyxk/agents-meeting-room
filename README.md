@@ -72,7 +72,7 @@ cd backend
 
 # 创建虚拟环境
 python -m venv venv
-source venv/bin/activate  # Windows: venv\Scripts\activate
+source venv/bin/activate  # Windows: venv\Scriptsctivate
 
 # 安装依赖
 pip install -r requirements.txt
@@ -198,3 +198,6 @@ JWT 密钥在 `backend/app/routers/auth.py` 中自动生成。
 ## License
 
 MIT License
+
+---
+**署名：私家大少**
